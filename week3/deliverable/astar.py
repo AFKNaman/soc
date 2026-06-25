@@ -36,11 +36,29 @@ os.makedirs("output", exist_ok=True)
 def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """
     Return the great-circle distance in metres between two lat/lng points.
-    Implement this from scratch using the formula in resources/haversine-explainer.md
-    Do NOT use any library for this.
+    Implemented from scratch using the Haversine formula.
+
+    Formula:
+        a = sin²(Δφ/2) + cos(φ1) · cos(φ2) · sin²(Δλ/2)
+        c = 2 · atan2(√a, √(1−a))
+        d = R · c
+
+    where φ = latitude, λ = longitude (in radians), R = Earth's radius (6,371,000 m)
     """
-    # --- your code here ---
-    pass
+    R = 6_371_000  # Earth's radius in metres
+
+    # Convert degrees to radians
+    phi1 = math.radians(lat1)
+    phi2 = math.radians(lat2)
+    delta_phi = math.radians(lat2 - lat1)
+    delta_lambda = math.radians(lon2 - lon1)
+
+    # Haversine formula
+    a = (math.sin(delta_phi / 2) ** 2 +
+         math.cos(phi1) * math.cos(phi2) * math.sin(delta_lambda / 2) ** 2)
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+    return R * c
 
 
 # ── A* implementation ─────────────────────────────────────────────────────────
@@ -59,26 +77,73 @@ def astar(G, origin_node: int, dest_node: int) -> tuple[list, float, int]:
         path:          list of node IDs from origin to destination
         distance:      total path length in metres
         nodes_explored: how many nodes were popped from the heap
-
-    Hints:
-        - G.nodes[n]['y'] = latitude of node n
-        - G.nodes[n]['x'] = longitude of node n
-        - Edge weight: min(d['length'] for d in G[u][v].values())
-        - Priority = g(n) + h(n)  where h = haversine(node, dest)
-        - Track a `previous` dict to reconstruct the path
-        - Track `nodes_explored` by incrementing each time you pop from the heap
-          and process a node (i.e. not already visited)
     """
     dest_lat = G.nodes[dest_node]['y']
     dest_lon = G.nodes[dest_node]['x']
 
-    # --- your code here ---
+    # g_score[node] = cost of cheapest path from origin to node found so far
+    g_score = {origin_node: 0}
 
-    path = []
-    distance = 0.0
+    # f_score[node] = g_score[node] + heuristic estimate to destination
+    h_start = haversine(G.nodes[origin_node]['y'], G.nodes[origin_node]['x'],
+                        dest_lat, dest_lon)
+    f_score = {origin_node: h_start}
+
+    # Min-heap: (f_score, tiebreaker_counter, node)
+    counter = 0
+    heap = [(f_score[origin_node], counter, origin_node)]
+
+    # Track path reconstruction
+    previous = {}
+    visited = set()
     nodes_explored = 0
 
-    return path, distance, nodes_explored
+    while heap:
+        current_f, _, current_node = heapq.heappop(heap)
+
+        # Skip if already visited
+        if current_node in visited:
+            continue
+
+        visited.add(current_node)
+        nodes_explored += 1
+
+        # Reached destination — reconstruct path
+        if current_node == dest_node:
+            path = []
+            node = dest_node
+            while node is not None:
+                path.append(node)
+                node = previous.get(node)
+            path.reverse()
+            return path, g_score[dest_node], nodes_explored
+
+        # Explore neighbours
+        for neighbour in G.successors(current_node):
+            if neighbour in visited:
+                continue
+
+            # Get edge weight (minimum length across parallel edges)
+            edge_data = G[current_node][neighbour]
+            edge_length = min(d.get('length', float('inf')) for d in edge_data.values())
+
+            tentative_g = g_score[current_node] + edge_length
+
+            if tentative_g < g_score.get(neighbour, float('inf')):
+                previous[neighbour] = current_node
+                g_score[neighbour] = tentative_g
+
+                # Heuristic: straight-line distance to destination
+                h = haversine(G.nodes[neighbour]['y'], G.nodes[neighbour]['x'],
+                              dest_lat, dest_lon)
+                f = tentative_g + h
+                f_score[neighbour] = f
+
+                counter += 1
+                heapq.heappush(heap, (f, counter, neighbour))
+
+    # No path found
+    return [], 0.0, nodes_explored
 
 
 # ── Dijkstra (for comparison) ─────────────────────────────────────────────────
@@ -90,15 +155,52 @@ def dijkstra(G, origin_node: int, dest_node: int) -> tuple[list, float, int]:
 
     This is the same algorithm as Week 2 but adapted for:
       - OSMnx MultiDiGraph instead of a plain adjacency list
-      - Stopping early when dest_node is reached (no need to explore the whole graph)
+      - Stopping early when dest_node is reached
     """
-    # --- your code here ---
-
-    path = []
-    distance = 0.0
+    distances = {origin_node: 0}
+    previous = {}
+    visited = set()
     nodes_explored = 0
 
-    return path, distance, nodes_explored
+    counter = 0
+    heap = [(0, counter, origin_node)]
+
+    while heap:
+        current_dist, _, current_node = heapq.heappop(heap)
+
+        if current_node in visited:
+            continue
+
+        visited.add(current_node)
+        nodes_explored += 1
+
+        # Early termination when destination is reached
+        if current_node == dest_node:
+            path = []
+            node = dest_node
+            while node is not None:
+                path.append(node)
+                node = previous.get(node)
+            path.reverse()
+            return path, distances[dest_node], nodes_explored
+
+        # Explore neighbours
+        for neighbour in G.successors(current_node):
+            if neighbour in visited:
+                continue
+
+            edge_data = G[current_node][neighbour]
+            edge_length = min(d.get('length', float('inf')) for d in edge_data.values())
+
+            new_dist = current_dist + edge_length
+
+            if new_dist < distances.get(neighbour, float('inf')):
+                distances[neighbour] = new_dist
+                previous[neighbour] = current_node
+                counter += 1
+                heapq.heappush(heap, (new_dist, counter, neighbour))
+
+    return [], 0.0, nodes_explored
 
 
 # ── Visualisation ─────────────────────────────────────────────────────────────
@@ -107,17 +209,42 @@ def visualise_route(G, path: list, filename: str = "output/route_map.html"):
     """
     Plot the route on an interactive map using folium and save as HTML.
     If folium is not installed, fall back to a static matplotlib plot.
-
-    Hint for folium:
-        import folium
-        m = folium.Map(location=[origin_lat, origin_lng], zoom_start=14)
-        folium.PolyLine([(G.nodes[n]['y'], G.nodes[n]['x']) for n in path]).add_to(m)
-        m.save(filename)
     """
     try:
         import folium
-        # --- your code here ---
+
+        # Centre map on the midpoint of the route
+        lats = [G.nodes[n]['y'] for n in path]
+        lngs = [G.nodes[n]['x'] for n in path]
+        center_lat = sum(lats) / len(lats)
+        center_lng = sum(lngs) / len(lngs)
+
+        m = folium.Map(location=[center_lat, center_lng], zoom_start=14)
+
+        # Draw route polyline
+        route_coords = [(G.nodes[n]['y'], G.nodes[n]['x']) for n in path]
+        folium.PolyLine(
+            route_coords,
+            weight=5,
+            color='#3388ff',
+            opacity=0.8
+        ).add_to(m)
+
+        # Add markers for origin and destination
+        folium.Marker(
+            location=[lats[0], lngs[0]],
+            popup="Origin",
+            icon=folium.Icon(color='green', icon='play')
+        ).add_to(m)
+        folium.Marker(
+            location=[lats[-1], lngs[-1]],
+            popup="Destination",
+            icon=folium.Icon(color='red', icon='stop')
+        ).add_to(m)
+
+        m.save(filename)
         print(f"Interactive map saved to: {filename}")
+
     except ImportError:
         # fallback: matplotlib static plot
         fig, ax = ox.plot_graph_route(G, path, route_linewidth=3, node_size=0, show=False)
@@ -149,6 +276,8 @@ def main():
     dijkstra_path, dijkstra_dist, dijkstra_explored = dijkstra(G, origin_node, dest_node)
 
     # 5. Print comparison
+    print(f"Query: ({ORIGIN_LAT}, {ORIGIN_LNG}) -> ({DEST_LAT}, {DEST_LNG})")
+    print("-" * 55)
     print(f"{'Algorithm':<12} {'Nodes explored':>16} {'Distance':>12}")
     print("-" * 42)
     print(f"{'A*':<12} {astar_explored:>16,} {astar_dist/1000:>11.2f} km")

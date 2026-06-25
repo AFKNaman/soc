@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+    <style>
+      .box { rx: 12; ry: 12; stroke-width: 2; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #fff; text-anchor: middle; }
+      .sublabel { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #e0e0e0; text-anchor: middle; }
+      .arrow-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; fill: #555; text-anchor: middle; }
+      .arrow { stroke: #666; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+      .section-label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #999; font-style: italic; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: bold; fill: #333; text-anchor: middle; }
+      .subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #888; text-anchor: middle; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666"/>
+    </marker>
+    <!-- Gradients for boxes -->
+    <linearGradient id="client-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4A90D9"/>
+      <stop offset="100%" style="stop-color:#357ABD"/>
+    </linearGradient>
+    <linearGradient id="gateway-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E67E22"/>
+      <stop offset="100%" style="stop-color:#D35400"/>
+    </linearGradient>
+    <linearGradient id="service-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#27AE60"/>
+      <stop offset="100%" style="stop-color:#1E8449"/>
+    </linearGradient>
+    <linearGradient id="dispatch-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8E44AD"/>
+      <stop offset="100%" style="stop-color:#6C3483"/>
+    </linearGradient>
+    <linearGradient id="data-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2C3E50"/>
+      <stop offset="100%" style="stop-color:#1A252F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="900" fill="#FAFAFA" rx="0"/>
+
+  <!-- Title -->
+  <text x="600" y="40" class="title">Mini Ride-Hailing System — Architecture Diagram</text>
+  <text x="600" y="62" class="subtitle">Week 1 Deliverable · Microservices Architecture</text>
+
+  <!-- ═══ LAYER 1: Clients ═══ -->
+  <text x="60" y="120" class="section-label">Clients</text>
+
+  <!-- Rider App -->
+  <rect x="130" y="95" width="160" height="60" class="box" fill="url(#client-grad)" stroke="#357ABD"/>
+  <text x="210" y="122" class="label">🧑 Rider App</text>
+  <text x="210" y="140" class="sublabel">Mobile / Web client</text>
+
+  <!-- Driver App -->
+  <rect x="910" y="95" width="160" height="60" class="box" fill="url(#client-grad)" stroke="#357ABD"/>
+  <text x="990" y="122" class="label">🚗 Driver App</text>
+  <text x="990" y="140" class="sublabel">Mobile client</text>
+
+  <!-- ═══ LAYER 2: API Gateway ═══ -->
+  <text x="60" y="230" class="section-label">Gateway</text>
+
+  <!-- API Gateway -->
+  <rect x="420" y="205" width="360" height="60" class="box" fill="url(#gateway-grad)" stroke="#D35400"/>
+  <text x="600" y="232" class="label">🔀 API Gateway</text>
+  <text x="600" y="250" class="sublabel">Auth, rate limiting, request routing</text>
+
+  <!-- ═══ LAYER 3: Services ═══ -->
+  <text x="60" y="360" class="section-label">Services</text>
+
+  <!-- Dispatch Service -->
+  <rect x="70" y="335" width="200" height="65" class="box" fill="url(#dispatch-grad)" stroke="#6C3483"/>
+  <text x="170" y="362" class="label">📡 Dispatch Service</text>
+  <text x="170" y="382" class="sublabel">Rider ↔ Driver matching</text>
+
+  <!-- Pricing Service -->
+  <rect x="310" y="335" width="200" height="65" class="box" fill="url(#service-grad)" stroke="#1E8449"/>
+  <text x="410" y="362" class="label">💰 Pricing Service</text>
+  <text x="410" y="382" class="sublabel">Base fare + surge calc</text>
+
+  <!-- Trip Service -->
+  <rect x="550" y="335" width="200" height="65" class="box" fill="url(#service-grad)" stroke="#1E8449"/>
+  <text x="650" y="362" class="label">🗺️ Trip Service</text>
+  <text x="650" y="382" class="sublabel">Lifecycle management</text>
+
+  <!-- Map / Routing Service -->
+  <rect x="790" y="335" width="220" height="65" class="box" fill="url(#service-grad)" stroke="#1E8449"/>
+  <text x="900" y="362" class="label">🗺️ Map / Routing Service</text>
+  <text x="900" y="382" class="sublabel">A* routing, geospatial queries</text>
+
+  <!-- ═══ LAYER 4: Data Stores ═══ -->
+  <text x="60" y="520" class="section-label">Data Layer</text>
+
+  <!-- PostgreSQL -->
+  <rect x="280" y="495" width="240" height="65" class="box" fill="url(#data-grad)" stroke="#1A252F"/>
+  <text x="400" y="522" class="label">🐘 PostgreSQL</text>
+  <text x="400" y="542" class="sublabel">Users, trips, payments, pricing rules</text>
+
+  <!-- Redis -->
+  <rect x="620" y="495" width="240" height="65" class="box" fill="#C0392B" stroke="#A93226" rx="12" ry="12" stroke-width="2"/>
+  <text x="740" y="522" class="label">⚡ Redis</text>
+  <text x="740" y="542" class="sublabel">Cache, Pub/Sub, geospatial index</text>
+
+  <!-- ═══ ARROWS — Rider App → API Gateway ═══ -->
+  <line x1="210" y1="155" x2="500" y2="205" class="arrow"/>
+  <text x="340" y="175" class="arrow-label">ride request (HTTPS)</text>
+
+  <!-- Driver App → API Gateway -->
+  <line x1="990" y1="155" x2="700" y2="205" class="arrow"/>
+  <text x="860" y="175" class="arrow-label">driver lat/lng update</text>
+
+  <!-- API Gateway → Dispatch Service -->
+  <line x1="480" y1="265" x2="220" y2="335" class="arrow"/>
+  <text x="330" y="295" class="arrow-label">JWT auth request</text>
+
+  <!-- API Gateway → Pricing Service -->
+  <line x1="530" y1="265" x2="430" y2="335" class="arrow"/>
+  <text x="460" y="300" class="arrow-label">fare estimate req</text>
+
+  <!-- API Gateway → Trip Service -->
+  <line x1="620" y1="265" x2="640" y2="335" class="arrow"/>
+  <text x="650" y="300" class="arrow-label">trip CRUD ops</text>
+
+  <!-- API Gateway → Map/Routing -->
+  <line x1="720" y1="265" x2="870" y2="335" class="arrow"/>
+  <text x="820" y="295" class="arrow-label">route/ETA request</text>
+
+  <!-- Dispatch → Map/Routing (find nearby drivers) -->
+  <line x1="270" y1="367" x2="790" y2="367" class="arrow"/>
+  <text x="530" y="362" class="arrow-label">nearest driver query</text>
+
+  <!-- Dispatch → Pricing (get fare for match) -->
+  <line x1="220" y1="400" x2="310" y2="400" class="arrow"/>
+  <text x="265" y="416" class="arrow-label" transform="rotate(0)">fare check</text>
+
+  <!-- Trip Service → PostgreSQL -->
+  <line x1="640" y1="400" x2="440" y2="495" class="arrow"/>
+  <text x="520" y="445" class="arrow-label">persist trip data</text>
+
+  <!-- Pricing → PostgreSQL -->
+  <line x1="400" y1="400" x2="400" y2="495" class="arrow"/>
+  <text x="370" y="450" class="arrow-label">read pricing rules</text>
+
+  <!-- Map/Routing → Redis (geospatial) -->
+  <line x1="900" y1="400" x2="780" y2="495" class="arrow"/>
+  <text x="860" y="450" class="arrow-label">GEOSEARCH drivers</text>
+
+  <!-- Dispatch → Redis (publish match) -->
+  <line x1="170" y1="400" x2="670" y2="510" class="arrow"/>
+  <text x="350" y="470" class="arrow-label">publish match event (Pub/Sub)</text>
+
+  <!-- Redis → Driver App (push notification path, conceptual) -->
+  <line x1="810" y1="495" x2="990" y2="155" class="arrow"/>
+  <text x="940" y="340" class="arrow-label">push ride offer</text>
+
+  <!-- Legend -->
+  <rect x="50" y="600" width="1100" height="130" fill="#f0f0f0" rx="8" stroke="#ddd" stroke-width="1"/>
+  <text x="100" y="630" class="section-label" style="font-weight:bold; fill:#333; font-size:14px;">Legend</text>
+  
+  <rect x="80" y="645" width="20" height="14" fill="url(#client-grad)" rx="3"/>
+  <text x="110" y="657" class="arrow-label" style="text-anchor:start; font-size:12px;">Client applications (Rider / Driver)</text>
+
+  <rect x="80" y="668" width="20" height="14" fill="url(#gateway-grad)" rx="3"/>
+  <text x="110" y="680" class="arrow-label" style="text-anchor:start; font-size:12px;">API Gateway — single entry point, JWT auth, rate limiting</text>
+
+  <rect x="80" y="691" width="20" height="14" fill="url(#service-grad)" rx="3"/>
+  <text x="110" y="703" class="arrow-label" style="text-anchor:start; font-size:12px;">Backend microservices (Dispatch, Pricing, Trip, Map/Routing)</text>
+
+  <rect x="600" y="645" width="20" height="14" fill="url(#data-grad)" rx="3"/>
+  <text x="630" y="657" class="arrow-label" style="text-anchor:start; font-size:12px;">PostgreSQL — primary relational datastore</text>
+
+  <rect x="600" y="668" width="20" height="14" fill="#C0392B" rx="3"/>
+  <text x="630" y="680" class="arrow-label" style="text-anchor:start; font-size:12px;">Redis — caching, Pub/Sub messaging, geospatial index (GEOADD/GEOSEARCH)</text>
+
+  <text x="600" y="718" class="arrow-label" style="text-anchor:start; font-size:11px; fill:#888;">
+    → Arrows show direction of data flow. Each arrow is annotated with what data moves along it.
+  </text>
+</svg>

@@ -46,25 +46,40 @@ def dijkstra(graph: dict, source: int) -> tuple[dict, dict]:
         previous:  {node: previous_node_on_shortest_path}
                    (use this to reconstruct paths)
     """
-    # TODO: implement Dijkstra here
-    # Hint: structure your solution around these steps:
-    #   1. Initialise distances to infinity for all nodes except source (= 0)
-    #   2. Initialise a min-heap with (0, source)
-    #   3. Keep a visited set
-    #   4. While heap is not empty:
-    #        a. Pop (current_dist, current_node)
-    #        b. If already visited, skip
-    #        c. Mark visited
-    #        d. For each (neighbour, weight):
-    #             if current_dist + weight < distances[neighbour]:
-    #                 update distances[neighbour]
-    #                 update previous[neighbour] = current_node
-    #                 push (new_dist, neighbour) to heap
+    # 1. Initialise distances to infinity for all nodes except source (= 0)
+    distances = {node: float("inf") for node in graph}
+    distances[source] = 0
 
-    distances = {}
-    previous = {}
+    # previous[node] stores the node we came from on the shortest path
+    previous = {node: None for node in graph}
 
-    # --- your code here ---
+    # 2. Initialise a min-heap with (distance, node)
+    heap = [(0, source)]
+
+    # 3. Keep a visited set
+    visited = set()
+
+    # 4. While heap is not empty:
+    while heap:
+        # a. Pop (current_dist, current_node)
+        current_dist, current_node = heapq.heappop(heap)
+
+        # b. If already visited, skip
+        if current_node in visited:
+            continue
+
+        # c. Mark visited
+        visited.add(current_node)
+
+        # d. For each (neighbour, weight):
+        for neighbour, weight in graph[current_node]:
+            new_dist = current_dist + weight
+
+            # If we found a shorter path to neighbour, update
+            if new_dist < distances[neighbour]:
+                distances[neighbour] = new_dist
+                previous[neighbour] = current_node
+                heapq.heappush(heap, (new_dist, neighbour))
 
     return distances, previous
 
@@ -76,10 +91,17 @@ def reconstruct_path(previous: dict, source: int, target: int) -> list:
 
     Returns a list of nodes from source to target, or [] if unreachable.
     """
+    # If the target has no entry or distance is infinity, it's unreachable
+    if previous.get(target) is None and target != source:
+        return []
+
     path = []
+    current = target
+    while current is not None:
+        path.append(current)
+        current = previous.get(current)
 
-    # --- your code here ---
-
+    path.reverse()
     return path
 
 
