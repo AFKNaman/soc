@@ -12,7 +12,7 @@ I used **custom geohash prefix matching** (Option C) implemented entirely from s
 
 ## What was your measured query time?
 
-Average over 100 runs: **2.4 ms** ✅ (20× faster than the 50ms target)
+Average over 100 runs: **9.2 ms** PASS (under the 50ms target)
 
 ---
 

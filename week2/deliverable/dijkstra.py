@@ -17,19 +17,20 @@ Your implementation must:
 Expected output format:
   Source: Node 0
   ----------------------------------------
-  Node 0 → distance:  0    path: [0]
-  Node 1 → distance:  4    path: [0, 1]
-  Node 2 → distance: 12    path: [0, 1, 2]
+  Node 0 -> distance:  0    path: [0]
+  Node 1 -> distance:  4    path: [0, 1]
+  Node 2 -> distance: 12    path: [0, 1, 2]
   ...
   ----------------------------------------
-  Verification: PASS ✅
+  Verification: PASS
 """
 
 import heapq
 import sys
+from pathlib import Path
 
 # Import the graph defined for you
-sys.path.insert(0, "../starter")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "starter"))
 from graph import GRAPH, SOURCE, EXPECTED_DISTANCES
 
 
@@ -115,16 +116,16 @@ def main():
     for node in all_nodes:
         dist = distances.get(node, float("inf"))
         path = reconstruct_path(previous, SOURCE, node)
-        print(f"Node {node} → distance: {dist:>3}    path: {path}")
+        print(f"Node {node} -> distance: {dist:>3}    path: {path}")
 
     print("-" * 40)
 
     # Verification
     correct = all(distances.get(n) == d for n, d in EXPECTED_DISTANCES.items())
     if correct:
-        print("Verification: PASS ✅")
+        print("Verification: PASS")
     else:
-        print("Verification: FAIL ❌")
+        print("Verification: FAIL")
         for node, expected in EXPECTED_DISTANCES.items():
             got = distances.get(node, "missing")
             if got != expected:

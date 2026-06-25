@@ -22,13 +22,20 @@ import heapq
 import math
 import os
 import sys
+from pathlib import Path
 
 import osmnx as ox
 
-sys.path.insert(0, "../starter")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "starter"))
 from points import ORIGIN_LAT, ORIGIN_LNG, DEST_LAT, DEST_LNG, LABEL
 
 os.makedirs("output", exist_ok=True)
+OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+OUTPUT_DIR.mkdir(exist_ok=True)
+
+
+def console_safe(text: str) -> str:
+    return text.encode("ascii", errors="replace").decode("ascii")
 
 
 # ── Haversine heuristic ───────────────────────────────────────────────────────
@@ -256,13 +263,14 @@ def visualise_route(G, path: list, filename: str = "output/route_map.html"):
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
-    print(f"Route: {LABEL}")
+    print(f"Route: {console_safe(LABEL)}")
     print(f"  Origin:      ({ORIGIN_LAT}, {ORIGIN_LNG})")
     print(f"  Destination: ({DEST_LAT}, {DEST_LNG})\n")
 
-    # 1. Download road network
-    print("Loading road network (cached after first run)...")
-    G = ox.graph_from_place("Hyderabad, India", network_type="drive")
+    # 1. Download road network near the selected route.
+    print("Loading road network (cached after first run)...", flush=True)
+    midpoint = ((ORIGIN_LAT + DEST_LAT) / 2, (ORIGIN_LNG + DEST_LNG) / 2)
+    G = ox.graph_from_point(midpoint, dist=8_000, network_type="drive")
     print(f"Graph: {G.number_of_nodes():,} nodes, {G.number_of_edges():,} edges\n")
 
     # 2. Snap coordinates to nearest graph nodes
@@ -289,7 +297,7 @@ def main():
 
     # 6. Visualise
     if astar_path:
-        visualise_route(G, astar_path)
+        visualise_route(G, astar_path, str(OUTPUT_DIR / "route_map.html"))
 
 
 if __name__ == "__main__":

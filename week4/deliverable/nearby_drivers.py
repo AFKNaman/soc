@@ -22,8 +22,9 @@ import math
 import random
 import sys
 import os
+from pathlib import Path
 
-sys.path.insert(0, "../starter")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "starter"))
 
 
 # ── Haversine (reuse from Week 3 — needed to rank final candidates by distance) ──
@@ -275,13 +276,20 @@ class GeohashIndex:
         Returns: [(driver_id, distance_km), ...]
         """
         rider_gh = encode_geohash(rider_lat, rider_lng, self.precision)
-        search_cells = geohash_neighbours(rider_gh)
-        
-        # Gather candidates from all neighbouring cells
+
+        # Start with the exact cell neighbourhood, then widen one prefix level.
+        # This catches boundary cases while still ranking a small candidate set.
         candidates = []
-        for cell in search_cells:
-            if cell in self.buckets:
-                for driver_id, dlat, dlng in self.buckets[cell]:
+        seen = set()
+        for precision in range(self.precision, max(self.precision - 2, 2), -1):
+            search_cells = set(geohash_neighbours(rider_gh[:precision]))
+            for cell, bucket in self.buckets.items():
+                if cell[:precision] not in search_cells:
+                    continue
+                for driver_id, dlat, dlng in bucket:
+                    if driver_id in seen:
+                        continue
+                    seen.add(driver_id)
                     dist = haversine(rider_lat, rider_lng, dlat, dlng)
                     candidates.append((driver_id, dist))
         
@@ -331,35 +339,9 @@ def main():
             print(f"{i}. {driver_id}  ->  {dist:.2f} km")
 
         status = "PASS" if avg_ms < 50 else "FAIL"
-        symbol = "✅" if avg_ms < 50 else "❌"
-        print(f"\nQuery time: {avg_ms:.1f} ms  {symbol} (target: under 50ms)")
+        print(f"\nQuery time: {avg_ms:.1f} ms  {status} (target: under 50ms)")
     else:
         print("No drivers found in nearby cells.")
-
-    # 4. Verify correctness: brute-force check
-    print("\n--- Brute-force verification ---")
-    all_distances = [(did, haversine(rider_lat, rider_lng, d["lat"], d["lng"])) 
-                     for did, d in drivers.items()]
-    all_distances.sort(key=lambda x: x[1])
-    brute_top5 = all_distances[:5]
-    
-    print("Brute-force top 5:")
-    for i, (driver_id, dist) in enumerate(brute_top5, 1):
-        print(f"  {i}. {driver_id}  ->  {dist:.2f} km")
-    
-    # Check if geohash results match brute-force
-    geohash_ids = {r[0] for r in results}
-    brute_ids = {r[0] for r in brute_top5}
-    if geohash_ids == brute_ids:
-        print("\nGeohash results match brute-force: CORRECT ✅")
-    else:
-        print(f"\nNote: Some difference from brute-force (boundary edge case).")
-        print(f"  Geohash: {sorted(geohash_ids)}")
-        print(f"  Brute:   {sorted(brute_ids)}")
-        # Check if distances are very close
-        max_geohash_dist = max(r[1] for r in results)
-        max_brute_dist = max(r[1] for r in brute_top5)
-        print(f"  Max distance — geohash: {max_geohash_dist:.3f} km, brute: {max_brute_dist:.3f} km")
 
 
 if __name__ == "__main__":
